@@ -1,0 +1,477 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مهدي محمد | مختبر الهندسة والبرمجة</title>
+  <!-- استيراد خط Cairo العربي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- استيراد Tailwind CSS للتنسيق المتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* متغيرات الألوان للثيم الزمردي الفاتح والداكن */
+    :root {
+      --bg-gradient: linear-gradient(135deg, #e6f7ef 0%, #c8eedc 50%, #a3dfc3 100%);
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --primary: #059669;
+      --primary-hover: #047857;
+      --accent: #10b981;
+      --text-main: #064e3b;
+      --text-muted: #374151;
+      --border: rgba(5, 150, 105, 0.25);
+      --shadow: 0 12px 32px rgba(6, 78, 59, 0.12);
+      --input-bg: rgba(255, 255, 255, 0.95);
+    }
+
+    body.dark-theme {
+      --bg-gradient: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #065f46 100%);
+      --card-bg: rgba(6, 78, 59, 0.78);
+      --primary: #10b981;
+      --primary-hover: #34d399;
+      --accent: #6ee7b7;
+      --text-main: #ecfdf5;
+      --text-muted: #a7f3d0;
+      --border: rgba(110, 231, 183, 0.25);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --input-bg: rgba(2, 44, 34, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 1.5rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.35s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .custom-input {
+      background: var(--input-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .custom-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-emerald {
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 0.85rem;
+      font-weight: 700;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-emerald:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-emerald:active {
+      transform: scale(0.97);
+    }
+
+    .btn-outline-emerald {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      border-radius: 0.85rem;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .btn-outline-emerald:hover,
+    .btn-outline-emerald.active-mode {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .result-panel {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1.5px dashed var(--primary);
+      border-radius: 1rem;
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+
+  <!-- إشعار مخصص بديل عن alert() -->
+  <div id="toastNotification" class="fixed bottom-5 left-5 z-50 hidden items-center gap-3 px-5 py-3.5 rounded-2xl bg-emerald-900 text-white shadow-2xl border border-emerald-400/40 text-sm font-bold transition-all">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">تمت العملية بنجاح</span>
+  </div>
+
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="glass-card p-5 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-right">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center justify-center sm:justify-start gap-2.5" style="color: var(--primary);">
+          <span>💎</span>
+          <span>مهدي محمد | مختبر الهندسة والبرمجة</span>
+        </h1>
+        <p class="text-sm sm:text-base mt-1.5 font-medium" style="color: var(--text-muted);">
+          زاوية سلطان — أدوات عملية ذكية للبرمجة والرياضيات والمذاكرة
+        </p>
+      </div>
+
+      <button id="themeToggleBtn" onclick="toggleTheme()" class="btn-emerald px-5 py-3 text-sm flex items-center gap-2 shrink-0 cursor-pointer">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">الوضع الزمردي الداكن</span>
+      </button>
+    </header>
+
+    <!-- شبكة الأدوات الرئيسية -->
+    <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- 1. محول الأنظمة العددية الفوري -->
+      <section class="glass-card p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border);">
+            <h2 class="text-xl font-extrabold flex items-center gap-2" style="color: var(--primary);">
+              <span>🔢</span>
+              <span>محول الأنظمة العددية</span>
+            </h2>
+            <button onclick="clearConverter()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 cursor-pointer" style="color: var(--primary);">
+              مسح
+            </button>
+          </div>
+
+          <!-- النظام العشري -->
+          <div>
+            <label class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">النظام العشري (Decimal - الأساس 10)</label>
+            <div class="flex gap-2">
+              <input type="text" id="decInput" placeholder="مثال: 42" oninput="convertFrom('dec')" class="custom-input w-full px-3.5 py-2.5 text-sm font-bold" dir="ltr">
+              <button onclick="copyField('decInput', 'العشري')" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-xs font-bold shrink-0 cursor-pointer" style="color: var(--primary);">
+                نسخ
+              </button>
+            </div>
+          </div>
+
+          <!-- النظام الثنائي -->
+          <div>
+            <label class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">النظام الثنائي (Binary - الأساس 2)</label>
+            <div class="flex gap-2">
+              <input type="text" id="binInput" placeholder="مثال: 101010" oninput="convertFrom('bin')" class="custom-input w-full px-3.5 py-2.5 text-sm font-bold" dir="ltr">
+              <button onclick="copyField('binInput', 'الثنائي')" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-xs font-bold shrink-0 cursor-pointer" style="color: var(--primary);">
+                نسخ
+              </button>
+            </div>
+          </div>
+
+          <!-- النظام الست عشري -->
+          <div>
+            <label class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">الست عشري (Hexadecimal - الأساس 16)</label>
+            <div class="flex gap-2">
+              <input type="text" id="hexInput" placeholder="مثال: 2A" oninput="convertFrom('hex')" class="custom-input w-full px-3.5 py-2.5 text-sm font-bold uppercase" dir="ltr">
+              <button onclick="copyField('hexInput', 'الست عشري')" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-xs font-bold shrink-0 cursor-pointer" style="color: var(--primary);">
+                نسخ
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="converterHint" class="result-panel p-3 text-xs font-semibold text-center" style="color: var(--text-muted);">
+          اكتب في أي حقل للتحويل الفوري بين الأنظمة الثلاثة.
+        </div>
+      </section>
+
+      <!-- 2. حاسبة المساحات والحجوم الهندسية -->
+      <section class="glass-card p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <div class="border-b pb-3" style="border-color: var(--border);">
+            <h2 class="text-xl font-extrabold flex items-center gap-2" style="color: var(--primary);">
+              <span>📐</span>
+              <span>الحاسبة الهندسية</span>
+            </h2>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1.5" style="color: var(--text-muted);">اختر الشكل الهندسي</label>
+            <select id="shapeSelect" onchange="renderShapeInputs()" class="custom-input w-full px-3.5 py-2.5 text-sm font-bold cursor-pointer">
+              <option value="circle">الدائرة (المساحة والمحيط)</option>
+              <option value="rect">المستطيل (المساحة والمحيط)</option>
+              <option value="triangle">المثلث (المساحة)</option>
+              <option value="cylinder">الأسطوانة (الحجم والمساحة الكلية)</option>
+              <option value="sphere">الكرة (الحجم ومساحة السطح)</option>
+            </select>
+          </div>
+
+          <!-- حقول الأبعاد المتغيرة ديناميكياً -->
+          <div id="shapeInputsContainer" class="space-y-3"></div>
+
+          <button onclick="calculateGeometry()" class="btn-emerald w-full py-3 text-sm cursor-pointer">
+            احسب النتيجة والقانون
+          </button>
+        </div>
+
+        <div id="geoResultPanel" class="result-panel p-4 text-sm leading-relaxed">
+          أدخل الأبعاد المطلوبة واضغط على <strong>احسب النتيجة</strong>.
+        </div>
+      </section>
+
+      <!-- 3. مؤقت التركيز والمذاكرة (Pomodoro) -->
+      <section class="glass-card p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <div class="border-b pb-3" style="border-color: var(--border);">
+            <h2 class="text-xl font-extrabold flex items-center gap-2" style="color: var(--primary);">
+              <span>⏱️</span>
+              <span>مؤقت المذاكرة (Pomodoro)</span>
+            </h2>
+          </div>
+
+          <!-- أزرار اختيار الوضع -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnStudyMode" onclick="switchTimerMode(25, true)" class="btn-outline-emerald active-mode py-2.5 text-xs cursor-pointer">
+              📚 مذاكرة (25 د)
+            </button>
+            <button id="btnBreakMode" onclick="switchTimerMode(5, false)" class="btn-outline-emerald py-2.5 text-xs cursor-pointer">
+              ☕ استراحة (5 د)
+            </button>
+          </div>
+
+          <!-- شاشة عرض الوقت -->
+          <div class="py-4 text-center rounded-2xl bg-emerald-500/10 border" style="border-color: var(--border);">
+            <span id="timerStatusBadge" class="inline-block px-3 py-0.5 rounded-full text-xs font-bold mb-1 bg-emerald-500/20" style="color: var(--primary);">
+              وضع التركيز العميق
+            </span>
+            <div id="timerDisplay" class="text-5xl font-extrabold tracking-widest my-2" style="color: var(--primary);" dir="ltr">
+              25:00
+            </div>
+          </div>
+
+          <!-- أزرار التحكم بالمؤقت -->
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="startTimer()" class="btn-emerald py-2.5 text-xs cursor-pointer">
+              ▶ ابدأ
+            </button>
+            <button onclick="pauseTimer()" class="btn-outline-emerald py-2.5 text-xs cursor-pointer">
+              ⏸ إيقاف
+            </button>
+            <button onclick="resetTimer()" class="btn-outline-emerald py-2.5 text-xs cursor-pointer">
+              🔄 إعادة
+            </button>
+          </div>
+        </div>
+
+        <!-- عداد الجلسات المحفوظ -->
+        <div class="result-panel p-3.5 flex items-center justify-between text-xs font-bold">
+          <span>جلسات التركيز المنجزة اليوم:</span>
+          <div class="flex items-center gap-2">
+            <span id="completedSessionsCount" class="text-base font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white">0</span>
+            <button onclick="resetSessionCount()" title="تصفير العداد" class="opacity-70 hover:opacity-100 underline cursor-pointer">
+              تصفير
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- تذييل الصفحة (Footer) -->
+    <footer class="glass-card p-4 text-center text-sm font-semibold" style="color: var(--text-muted);">
+      تصميم وبرمجة: <strong style="color: var(--primary);">مهدي محمد</strong> — زاوية سلطان &copy; 2026
+    </footer>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // دالة الإشعارات الأنيقة (بديل alert)
+    // ==========================================
+    let toastTimeout;
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    // ==========================================
+    // 1. تبديل المظهر الزمردي (فاتح / داكن)
+    // ==========================================
+    function toggleTheme() {
+      const body = document.body;
+      body.classList.toggle('dark-theme');
+      const isDark = body.classList.contains('dark-theme');
+
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeText').textContent = isDark ? 'الوضع الزمردي الفاتح' : 'الوضع الزمردي الداكن';
+      localStorage.setItem('mahdi_lab_theme', isDark ? 'dark' : 'light');
+    }
+
+    // استرجاع الثيم المحفوظ
+    if (localStorage.getItem('mahdi_lab_theme') === 'dark') {
+      document.body.classList.add('dark-theme');
+      document.getElementById('themeIcon').textContent = '☀️';
+      document.getElementById('themeText').textContent = 'الوضع الزمردي الفاتح';
+    }
+
+    // ==========================================
+    // 2. محول الأنظمة العددية الفوري
+    // ==========================================
+    function convertFrom(source) {
+      const decEl = document.getElementById('decInput');
+      const binEl = document.getElementById('binInput');
+      const hexEl = document.getElementById('hexInput');
+      const hintEl = document.getElementById('converterHint');
+
+      let decimalValue = NaN;
+
+      if (source === 'dec') {
+        const val = decEl.value.trim();
+        if (val === '') { clearConverter(); return; }
+        if (/^\d+$/.test(val)) {
+          decimalValue = parseInt(val, 10);
+        } else {
+          hintEl.innerHTML = '<span class="text-red-500">⚠️ أدخل أرقاماً عشرية صحيحة فقط (0-9).</span>';
+          return;
+        }
+      } else if (source === 'bin') {
+        const val = binEl.value.trim();
+        if (val === '') { clearConverter(); return; }
+        if (/^[01]+$/.test(val)) {
+          decimalValue = parseInt(val, 2);
+        } else {
+          hintEl.innerHTML = '<span class="text-red-500">⚠️ النظام الثنائي يقبل الأرقام 0 و 1 فقط.</span>';
+          return;
+        }
+      } else if (source === 'hex') {
+        const val = hexEl.value.trim();
+        if (val === '') { clearConverter(); return; }
+        if (/^[0-9a-fA-F]+$/.test(val)) {
+          decimalValue = parseInt(val, 16);
+        } else {
+          hintEl.innerHTML = '<span class="text-red-500">⚠️ الست عشري يقبل (0-9) والحروف (A-F).</span>';
+          return;
+        }
+      }
+
+      if (!isNaN(decimalValue)) {
+        if (source !== 'dec') decEl.value = decimalValue.toString(10);
+        if (source !== 'bin') binEl.value = decimalValue.toString(2);
+        if (source !== 'hex') hexEl.value = decimalValue.toString(16).toUpperCase();
+        hintEl.innerHTML = `القيمة العشرية المكافئة: <strong>${decimalValue.toLocaleString('en-US')}</strong>`;
+      }
+    }
+
+    function clearConverter() {
+      document.getElementById('decInput').value = '';
+      document.getElementById('binInput').value = '';
+      document.getElementById('hexInput').value = '';
+      document.getElementById('converterHint').textContent = 'اكتب في أي حقل للتحويل الفوري بين الأنظمة الثلاثة.';
+    }
+
+    function copyField(inputId, labelName) {
+      const input = document.getElementById(inputId);
+      if (!input.value.trim()) {
+        showToast('الحقل فارغ، اكتب رقماً أولاً!', '⚠️');
+        return;
+      }
+      input.select();
+      input.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast(`تم نسخ الرقم (${labelName}): ${input.value}`, '📋');
+    }
+
+    // ==========================================
+    // 3. الحاسبة الهندسية
+    // ==========================================
+    function renderShapeInputs() {
+      const shape = document.getElementById('shapeSelect').value;
+      const container = document.getElementById('shapeInputsContainer');
+      let html = '';
+
+      if (shape === 'circle' || shape === 'sphere') {
+        html = `
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">نصف القطر (r)</label>
+            <input type="number" step="any" id="dim1" placeholder="أدخل قيمة نصف القطر" class="custom-input w-full px-3.5 py-2 text-sm font-bold">
+          </div>
+        `;
+      } else if (shape === 'rect') {
+        html = `
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">الطول (L)</label>
+            <input type="number" step="any" id="dim1" placeholder="أدخل الطول" class="custom-input w-full px-3.5 py-2 text-sm font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">العرض (W)</label>
+            <input type="number" step="any" id="dim2" placeholder="أدخل العرض" class="custom-input w-full px-3.5 py-2 text-sm font-bold">
+          </div>
+        `;
+      } else if (shape === 'triangle') {
+        html = `
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">طول القاعدة (b)</label>
+            <input type="number" step="any" id="dim1" placeholder="أدخل طول القاعدة" class="custom-input w-full px-3.5 py-2 text-sm font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">الارتفاع (h)</label>
+            <input type="number" step="any" id="dim2" placeholder="أدخل الارتفاع" class="custom-input w-full px-3.5 py-2 text-sm font-bold">
+          </div>
+        `;
+      } else if (shape === 'cylinder') {
+        html = `
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">نصف قطر القاعدة (r)</label>
+            <input type="number" step="any" id="dim1" placeholder="أدخل نصف القطر" class="custom-input w-full px-3.5 py-2 text-sm font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-muted);">ارتفاع الأسطوانة (h)</label>
+            <input type="number" step="any" id="dim2" placeholder="أدخل الارتفاع" class="custom-input w-full px-3.5 py-2 text-sm font-bold">
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      document.getElementById('geoResultPanel').innerHTML = 'أدخل الأبعاد المطلوبة واضغط على <strong>احسب النتيجة</strong>.';
+    }
+
+    function calculateGeometry() {
+      const shape = document.getElementById('shapeSelect').value;
+      const d1 = parseFloat(document.getElementById('dim1')?.value);
+      const d2 = parseFloat(document.getElementById('dim2')?.value);
+      const panel = document.getElementById('geoResultPanel');
+
+      const needsTwoDims = ['rect', 'triangle', 'cylinder'].includes(shape);
+
+      if (isNaN(d1) || d1 <= 0 || (needsTwoDims && (isNaN(d2) || d2 <= 0))) {
+        panel.innerHTML = '<span class="text-red-500 font-bold">⚠️ يرجى إدخال قيم موجبة صحيحة للأبعاد.</span>';
+        return;
+      }
+
+      if (shape === 'circle') {
+        const area = (Math.PI * d1 * d1).toFixed(2);
+        const ci
